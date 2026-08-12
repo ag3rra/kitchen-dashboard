@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word of the Day ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #e8f4fd;
+    --cloud: #ffffff;
+    --sun: #FFB830;
+    --sun-dark: #e6a020;
+    --grass: #4CAF82;
+    --grass-dark: #3a9b6e;
+    --purple: #9B6DFF;
+    --purple-dark: #7c52e0;
+    --coral: #FF6B6B;
+    --teal: #26C6DA;
+    --text-dark: #2d2d2d;
+    --text-mid: #555;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: var(--sky);
+    font-family: 'Nunito', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Floating background blobs */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    opacity: 0.12;
+    animation: float 8s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .blob1 { width: 300px; height: 300px; background: var(--purple); top: -80px; left: -80px; animation-delay: 0s; }
+  .blob2 { width: 200px; height: 200px; background: var(--sun); top: 60%; right: -60px; animation-delay: 2s; }
+  .blob3 { width: 160px; height: 160px; background: var(--grass); bottom: -40px; left: 20%; animation-delay: 4s; }
+  .blob4 { width: 120px; height: 120px; background: var(--coral); top: 30%; left: -30px; animation-delay: 1s; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-20px) scale(1.05); }
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+    position: relative;
+    z-index: 1;
+    animation: slideDown 0.6s ease-out;
+  }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .header-emoji {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 6px;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(28px, 6vw, 42px);
+    color: var(--purple-dark);
+    letter-spacing: 0.02em;
+  }
+  .header .subtitle {
+    font-size: 14px;
+    color: var(--text-mid);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  /* DATE PILL */
+  .date-pill {
+    background: white;
+    border-radius: 30px;
+    padding: 6px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-mid);
+    margin-bottom: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    position: relative;
+    z-index: 1;
+    animation: slideDown 0.6s ease-out 0.1s both;
+  }
+
+  /* FLIP CARD */
+  .card-scene {
+    width: min(420px, 100%);
+    height: 360px;
+    perspective: 1200px;
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+    animation: slideDown 0.6s ease-out 0.2s both;
+  }
+
+  .card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+  }
+  .card.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 28px;
+    box-shadow:
+      0 8px 32px rgba(0,0,0,0.12),
+      0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  /* FRONT */
+  .card-front {
+    background: linear-gradient(145deg, #ffffff, #f0e8ff);
+    border: 3px solid rgba(155, 109, 255, 0.2);
+  }
+  .front-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 12px;
+    background: rgba(155, 109, 255, 0.1);
+    padding: 4px 14px;
+    border-radius: 20px;
+  }
+  .word-display {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(52px, 12vw, 80px);
+    color: var(--purple-dark);
+    text-align: center;
+    line-height: 1;
+    margin-bottom: 8px;
+    text-shadow: 3px 3px 0px rgba(155,109,255,0.15);
+  }
+  .word-type {
+    font-size: 15px;
+    color: var(--purple);
+    font-weight: 700;
+    font-style: italic;
+    margin-bottom: 20px;
+    opacity: 0.7;
+  }
+  .tap-hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--purple);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-size: 15px;
+    font-weight: 800;
+    margin-top: 8px;
+    box-shadow: 0 4px 16px rgba(155,109,255,0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .card-scene:hover .tap-hint {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(155,109,255,0.5);
+  }
+  .tap-hint .finger { font-size: 20px; animation: wiggle 1.5s ease-in-out infinite; }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-15deg); }
+    75% { transform: rotate(15deg); }
+  }
+
+  /* BACK */
+  .card-back {
+    background: linear-gradient(145deg, #fff8e1, #ffffff);
+    border: 3px solid rgba(255,184,48,0.25);
+    transform: rotateY(180deg);
+    justify-content: flex-start;
+    padding-top: 28px;
+  }
+  .back-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    align-self: flex-start;
+    width: 100%;
+  }
+  .back-word {
+    font-family: 'Fredoka One', cursive;
+    font-size: 28px;
+    color: var(--sun-dark);
+  }
+  .back-type {
+    font-size: 12px;
+    color: var(--sun-dark);
+    font-weight: 700;
+    font-style: italic;
+    background: rgba(255,184,48,0.15);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .meaning-section {
+    width: 100%;
+    margin-bottom: 16px;
+  }
+  .section-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sun-dark);
+    margin-bottom: 6px;
+  }
+  .meaning-text {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1.45;
+  }
+
+  .examples-section { width: 100%; }
+  .example-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 10px;
+    background: rgba(255,184,48,0.08);
+    border-radius: 14px;
+    padding: 10px 12px;
+    border-left: 3px solid var(--sun);
+  }
+  .example-num {
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: -2px;
+  }
+  .example-text {
+    font-size: 14px;
+    color: var(--text-mid);
+    line-height: 1.4;
+    font-weight: 600;
+    font-style: italic;
+  }
+  .example-text strong {
+    color: var(--sun-dark);
+    font-style: normal;
+  }
+
+  /* TIMEOUT BAR */
+  .timeout-bar-wrap {
+    width: min(420px, 100%);
+    margin-top: 16px;
+    position: relative;
+    z-index: 1;
+    animation: fadeIn 0.4s ease-out;
+    display: none;
+  }
+  .timeout-bar-wrap.visible { display: block; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .timeout-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-mid);
+    margin-bottom: 6px;
+    padding: 0 2px;
+  }
+  .timeout-label .count { color: var(--coral); font-size: 14px; }
+
+  .timeout-track {
+    height: 10px;
+    background: rgba(0,0,0,0.08);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .timeout-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--grass), var(--teal));
+    border-radius: 10px;
+    width: 100%;
+    transition: width 1s linear;
+  }
+  .timeout-fill.draining { }
+
+  /* TAP TO CLOSE hint on back */
+  .close-hint {
+    position: absolute;
+    bottom: 16px;
+    right: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(0,0,0,0.2);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* NEXT WORD button */
+  .next-btn {
+    margin-top: 16px;
+    background: var(--grass);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 28px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(76,175,130,0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+    z-index: 1;
+    display: none;
+    animation: slideDown 0.4s ease-out;
+  }
+  .next-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(76,175,130,0.5); }
+  .next-btn.visible { display: block; }
+
+  /* STARS celebration */
+  .star {
+    position: fixed;
+    font-size: 24px;
+    pointer-events: none;
+    z-index: 100;
+    animation: starFly 1.2s ease-out forwards;
+  }
+  @keyframes starFly {
+    0% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(-120px) scale(0.5) rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+<div class="blob blob4"></div>
+
+<div class="header">
+  <span class="header-emoji">🌟</span>
+  <h1>Word of the Day</h1>
+  <p class="subtitle">Tap the card to discover today's word!</p>
+</div>
+
+<div class="date-pill" id="datePill">Loading...</div>
+
+<div class="card-scene" id="cardScene" onclick="flipCard()">
+  <div class="card" id="card">
+
+    <!-- FRONT -->
+    <div class="card-face card-front">
+      <div class="front-label">✨ Today's Word</div>
+      <div class="word-display" id="wordFront">—</div>
+      <div class="word-type" id="wordTypeFront"></div>
+      <div class="tap-hint">
+        <span class="finger">👆</span>
+        Tap to see what it means!
+      </div>
+    </div>
+
+    <!-- BACK -->
+    <div class="card-face card-back">
+      <div class="back-header">
+        <div class="back-word" id="wordBack">—</div>
+        <div class="back-type" id="wordTypeBack"></div>
+      </div>
+
+      <div class="meaning-section">
+        <div class="section-label">📖 What it means</div>
+        <div class="meaning-text" id="meaningText">—</div>
+      </div>
+
+      <div class="examples-section">
+        <div class="section-label">💬 Use it today</div>
+        <div class="example-item">
+          <span class="example-num">1️⃣</span>
+          <div class="example-text" id="example1">—</div>
+        </div>
+        <div class="example-item">
+          <span class="example-num">2️⃣</span>
+          <div class="example-text" id="example2">—</div>
+        </div>
+      </div>
+
+      <div class="close-hint">tap to flip back ↩</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Timeout bar (shown when card is flipped) -->
+<div class="timeout-bar-wrap" id="timeoutWrap">
+  <div class="timeout-label">
+    <span>Flipping back in...</span>
+    <span class="count" id="countdownNum">8</span>
+  </div>
+  <div class="timeout-track">
+    <div class="timeout-fill" id="timeoutFill"></div>
+  </div>
+</div>
+
+<button class="next-btn" id="nextBtn" onclick="nextWord()">🎲 Try another word</button>
+
+<script>
+  const words = [
+    {
+      word: "Brave",
+      type: "adjective",
+      meaning: "Ready to do something scary without giving up — even when your heart beats fast!",
+      example1: 'I was <strong>brave</strong> when I tried the big waterslide for the first time.',
+      example2: 'My cat was <strong>brave</strong> when she went to the vet and didn\'t hide.'
+    },
+    {
+      word: "Curious",
+      type: "adjective",
+      meaning: "When you really want to know how something works or why it happens.",
+      example1: 'I was so <strong>curious</strong> about how butterflies grow that I looked it up.',
+      example2: 'Being <strong>curious</strong> helped me ask my teacher a great question today.'
+    },
+    {
+      word: "Generous",
+      type: "adjective",
+      meaning: "Sharing what you have with others — time, food, toys, or kindness.",
+      example1: 'It was <strong>generous</strong> of Maya to share her crayons with everyone.',
+      example2: 'Dad was so <strong>generous</strong> — he gave me the last piece of pizza!'
+    },
+    {
+      word: "Imagine",
+      type: "verb",
+      meaning: "To picture something in your mind that isn't right in front of you.",
+      example1: 'I love to <strong>imagine</strong> I\'m a superhero flying over the city.',
+      example2: '<strong>Imagine</strong> if dogs could talk — what would yours say?'
+    },
+    {
+      word: "Patient",
+      type: "adjective",
+      meaning: "Able to wait calmly without getting upset, even when things take a long time.",
+      example1: 'I was <strong>patient</strong> while waiting for my birthday cake to bake.',
+      example2: 'Being <strong>patient</strong> with my little brother helped him learn to tie his shoes.'
+    },
+    {
+      word: "Dazzle",
+      type: "verb",
+      meaning: "To impress someone so much they can\'t look away — like a bright, sparkly light!",
+      example1: 'The fireworks <strong>dazzled</strong> everyone at the park last night.',
+      example2: 'She wore a sparkly dress that <strong>dazzled</strong> everyone at the show.'
+    },
+    {
+      word: "Teamwork",
+      type: "noun",
+      meaning: "When people work together and help each other to get something done.",
+      example1: 'Our <strong>teamwork</strong> helped us finish the puzzle in just ten minutes!',
+      example2: 'The soccer team won because of great <strong>teamwork</strong> — everyone passed the ball.'
+    },
+    {
+      word: "Cozy",
+      type: "adjective",
+      meaning: "Feeling warm, safe, and comfortable — like being wrapped in a soft blanket.",
+      example1: 'Reading books by the fireplace feels so <strong>cozy</strong>.',
+      example2: 'My cat found the most <strong>cozy</strong> spot in the whole house — my pillow!'
+    },
+    {
+      word: "Adventure",
+      type: "noun",
+      meaning: "An exciting trip or experience where you discover new things!",
+      example1: 'Going to the forest trail was the best <strong>adventure</strong> ever.',
+      example2: 'Even a walk to the park can feel like an <strong>adventure</strong> with a friend.'
+    },
+    {
+      word: "Grateful",
+      type: "adjective",
+      meaning: "Feeling happy and thankful for something good in your life.",
+      example1: 'I am so <strong>grateful</strong> for my family and our yummy dinners together.',
+      example2: 'She felt <strong>grateful</strong> when her friend helped her find her lost toy.'
+    },
+    {
+      word: "Enormous",
+      type: "adjective",
+      meaning: "Really, really, REALLY big — much bigger than usual!",
+      example1: 'The elephant at the zoo was <strong>enormous</strong> — bigger than our car!',
+      example2: 'I baked an <strong>enormous</strong> cookie that took up the whole pan.'
+    },
+    {
+      word: "Discover",
+      type: "verb",
+      meaning: "To find or learn something for the very first time.",
+      example1: 'We <strong>discovered</strong> a tiny frog hiding under the rock.',
+      example2: 'I <strong>discovered</strong> that mixing blue and yellow paint makes green!'
+    },
+    {
+      word: "Whisper",
+      type: "verb",
+      meaning: "To speak very softly so only the person next to you can hear.",
+      example1: 'We had to <strong>whisper</strong> in the library so no one was disturbed.',
+      example2: 'She <strong>whispered</strong> a secret in my ear that made me giggle.'
+    },
+    {
+      word: "Glimmer",
+      type: "noun",
+      meaning: "A tiny, soft flash of light — like stars or sunlight on water.",
+      example1: 'I saw a <strong>glimmer</strong> of light through the trees at sunset.',
+      example2: 'The glitter on my drawing made a beautiful <strong>glimmer</strong>.'
+    },
+    {
+      word: "Persist",
+      type: "verb",
+      meaning: "To keep trying even when something is hard and you feel like stopping.",
+      example1: 'I <strong>persisted</strong> with my math homework and finally got the answer!',
+      example2: 'She <strong>persisted</strong> at learning to ride her bike for three whole days.'
+    }
+  ];
+
+  let currentWordIndex = -1;
+  let isFlipped = false;
+  let timeoutTimer = null;
+  let countdownInterval = null;
+  let secondsLeft = 8;
+
+  function getTodayIndex() {
+    const start = new Date('2024-01-01');
+    const today = new Date();
+    const diff = Math.floor((today - start) / (1000 * 60 * 60 * 24));
+    return diff % words.length;
+  }
+
+  function loadWord(index) {
+    const w = words[index];
+    document.getElementById('wordFront').textContent = w.word;
+    document.getElementById('wordTypeFront').textContent = w.type;
+    document.getElementById('wordBack').textContent = w.word;
+    document.getElementById('wordTypeBack').textContent = w.type;
+    document.getElementById('meaningText').textContent = w.meaning;
+    document.getElementById('example1').innerHTML = w.example1;
+    document.getElementById('example2').innerHTML = w.example2;
+  }
+
+  function setDate() {
+    const d = new Date();
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    document.getElementById('datePill').textContent =
+      `${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}`;
+  }
+
+  function flipCard() {
+    if (!isFlipped) {
+      // Flip to back
+      isFlipped = true;
+      document.getElementById('card').classList.add('flipped');
+      document.getElementById('timeoutWrap').classList.add('visible');
+      document.getElementById('nextBtn').classList.add('visible');
+      spawnStars();
+      startCountdown();
+    } else {
+      // Flip back to front
+      flipBack();
+    }
+  }
+
+  function flipBack() {
+    isFlipped = false;
+    document.getElementById('card').classList.remove('flipped');
+    document.getElementById('timeoutWrap').classList.remove('visible');
+    clearTimers();
+    resetBar();
+  }
+
+  function startCountdown() {
+    secondsLeft = 8;
+    document.getElementById('countdownNum').textContent = secondsLeft;
+    resetBar();
+
+    // Animate bar draining
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.getElementById('timeoutFill').style.width = '0%';
+        document.getElementById('timeoutFill').style.transition = `width ${secondsLeft}s linear`;
+      });
+    });
+
+    countdownInterval = setInterval(() => {
+      secondsLeft--;
+      document.getElementById('countdownNum').textContent = secondsLeft;
+      if (secondsLeft <= 0) {
+        clearTimers();
+        flipBack();
+      }
+    }, 1000);
+  }
+
+  function resetBar() {
+    const fill = document.getElementById('timeoutFill');
+    fill.style.transition = 'none';
+    fill.style.width = '100%';
+  }
+
+  function clearTimers() {
+    if (timeoutTimer) clearTimeout(timeoutTimer);
+    if (countdownInterval) clearInterval(countdownInterval);
+    timeoutTimer = null;
+    countdownInterval = null;
+  }
+
+  function nextWord() {
+    clearTimers();
+    flipBack();
+    setTimeout(() => {
+      currentWordIndex = (currentWordIndex + 1) % words.length;
+      loadWord(currentWordIndex);
+    }, 350);
+  }
+
+  function spawnStars() {
+    const emojis = ['⭐','🌟','✨','💫','🎉','🎊'];
+    for (let i = 0; i < 8; i++) {
+      setTimeout(() => {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        star.style.left = (20 + Math.random() * 60) + 'vw';
+        star.style.top = (30 + Math.random() * 30) + 'vh';
+        document.body.appendChild(star);
+        setTimeout(() => star.remove(), 1200);
+      }, i * 80);
+    }
+  }
+
+  // Init
+  setDate();
+  currentWordIndex = getTodayIndex();
+  loadWord(currentWordIndex);
+</script>
+</body>
+</html>
